@@ -1,9 +1,13 @@
 // console.log('Backend Begins.....')
 import express from 'express';
+import dotenv from 'dotenv'
+dotenv.config();
 import {createServer} from 'http';
 import {Server} from 'socket.io';
 const app=express();
 const mainServer=createServer(app);
+
+import {shipFlowMasterDB} from './configs/db.js';
 const io=new Server(mainServer,{
     cors:{origin:"*"} // (only for testing purpose) bdal dena isko, not safe for prod
 });
@@ -15,6 +19,26 @@ io.on('connection',(socket)=>{
     console.log('user is connected ', socket.id);
     socket.emit('status', 'Welcome to ShipFlow');
 })
-mainServer.listen(1111,()=>{
-    console.log('Both server are running at port number 1111')
+
+
+const connectDb_runServer=async()=>{
+    try{
+        await Promise.all([shipFlowMasterDB()])
+        console.log(`Master database connected succesfully`);
+        mainServer.listen(process.env.BACKEND_PORT,()=>{
+        console.log(`Both the server are running on port: ${process.env.BACKEND_PORT}`)
 })
+    }catch(error){
+        console.log(`Error occured while connecting to the master database ${error}`);
+    }
+
+}
+
+connectDb_runServer()
+
+
+
+
+// mainServer.listen(1111,()=>{
+//     console.log('Both server are running at port number 1111')
+// })
