@@ -8,6 +8,7 @@ const app=express();
 const mainServer=createServer(app);
 
 import {shipFlowMasterDB} from './configs/db.js';
+import {redisClient} from './configs/redisDb.js';
 const io=new Server(mainServer,{
     cors:{origin:"*"} // (only for testing purpose) bdal dena isko, not safe for prod
 });
@@ -23,8 +24,8 @@ io.on('connection',(socket)=>{
 
 const connectDb_runServer=async()=>{
     try{
-        await Promise.all([shipFlowMasterDB()])
-        console.log(`Master database connected succesfully`);
+        await Promise.all([shipFlowMasterDB(),redisClient.connect()])
+        console.log(`Master database and REDIS connected succesfully`);
         mainServer.listen(process.env.BACKEND_PORT,()=>{
         console.log(`Both the server are running on port: ${process.env.BACKEND_PORT}`)
 })
