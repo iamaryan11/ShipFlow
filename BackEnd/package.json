@@ -10,12 +10,18 @@
   "author": "aryanLuv",
   "license": "ISC",
   "dependencies": {
+    "dockerode": "^4.0.9",
     "dotenv": "^17.2.3",
     "express": "^5.2.1",
     "mongodb": "^7.0.0",
     "mongoose": "^9.1.1",
     "redis": "^5.10.0",
+    "simple-git": "^3.30.0",
     "socket.io": "^4.8.3",
-    "socket.io-client": "^4.8.3"
+    "socket.io-client": "^4.8.3",
+    "tar-fs": "^3.1.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.11"
   }
 }

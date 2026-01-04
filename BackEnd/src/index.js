@@ -9,6 +9,9 @@ const mainServer=createServer(app);
 
 import {shipFlowMasterDB} from './configs/db.js';
 import {redisClient} from './configs/redisDb.js';
+
+
+app.use(express.json())
 const io=new Server(mainServer,{
     cors:{origin:"*"} // (only for testing purpose) bdal dena isko, not safe for prod
 });
@@ -36,7 +39,7 @@ const connectDb_runServer=async()=>{
 }
 
 connectDb_runServer()
-
+export {io};
 
 
 
