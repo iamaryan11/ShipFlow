@@ -25,7 +25,7 @@ const userSchema=new Schema({
     },
     tier:{
         type:String,
-        enum: ["PLAYGROUND", "FORGE", "TITAN"],
+        enum: ["PLAYGROUND","FORGE","TITAN"],
         default:"PLAYGROUND",
     },
     subscription:{

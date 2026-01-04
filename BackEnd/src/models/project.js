@@ -1,0 +1,49 @@
+import mongoose from 'mongoose';
+const {Schema}=mongoose;
+const projectSchema=new Schema({
+    name:{
+        type:String,
+        required:true,
+        minLength:3,
+        maxLength:15,
+    },
+    repoUrl:{
+        type:String,
+        required:true,
+    },
+    subdomain:{
+        type:String,
+        unique:true,
+    },
+    port:{
+        type:Number,
+    },
+    containerId:{
+        type:String, //dfo012de aise hoti hai you have seen this while setup
+    },
+    status:{
+        type:String,
+        enum:['Idle','Queue','Building','Ready','Failed'],
+    },
+//     resources: { // will see this afterwards
+//     cpu: Number,
+//     ram: Number,
+//     sleepAfter: Number,
+//     maxBuildTime: Number
+//   },
+//      createdUnderTier: {
+//     type: String,
+//     enum: ["PLAYGROUND", "FORGE", "TITAN"]
+//   }
+    envVariables:{
+        type:Map,
+        of:String
+    },
+    owner:{
+        type:mongoose.Schema.Types.ObjectId,
+        ref:'User',
+        required:true,
+    },
+
+},{timestamps:true});
+export const Project=mongoose.model('project',projectSchema);
