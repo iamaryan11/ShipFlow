@@ -4,30 +4,35 @@ import fs from 'fs';
 import {fileURLToPath} from 'url';
 import {io} from '../index.js'
 import tar from 'tar-fs'; // need to bundle the files, rather then passing them as object to the docker(for mac only)
+import {folderName,absolutePath,dockerfilePath} from '../configs/sharedVars.js';
+import {runDockerode} from './dockerodeController.js';
 
 const git=simpleGit();
-const __filename=fileURLToPath(import.meta.url);
-const __dirname=path.dirname(__filename);
+
+// export const __filename=fileURLToPath(import.meta.url);
+// export const __dirname=path.dirname(__filename);
 
 
 // will be inside a function afterwards (right now its just basiz setup)
 const userRepoUrl=`https://github.com/iamaryan11/setup`; // will make this dynamic afterwards
 
-const folderName=`check-this`; // will also make this dynamic
+// export const folderName=`check-this`; // will also make this dynamic
 
-const absolutePath=path.join(__dirname,`../../temp`,folderName) // absolute path and not relative cause I think that's what docker wants from me
+// export const absolutePath=path.join(__dirname,`../../temp`,folderName) // absolute path and not relative cause I think that's what docker wants from me
 
 // dockerfilePath --> will write this in dockerController
 // io.on('connection')
 async function cloneRepo(){
     // we will clone the repo first:
     try{
+        // try me to hi body se fetch kroge repo url and all...
         if(!fs.existsSync(absolutePath)){
             // we have checked first so that folder exists krta hai, to app crash na krde
             // socket.emit('logss','cloning your repository')
             io.emit('cloning your repo')
             await git.clone(userRepoUrl,absolutePath);
             console.log('clone successfull') // we will emit this using socket.io later on
+            await runDockerode();
 
         }
     }catch(error){
