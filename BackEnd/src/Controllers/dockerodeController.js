@@ -2,14 +2,19 @@ import Docker from 'dockerode';
 import path from 'path';
 import fs from 'fs';
 import tar from 'tar-fs';
+import os from 'os';
 // import {__filename,__dirname,absolutePath} from './gitRepoController.js'; 
-import {folderName,absolutePath,dockerfilePath} from '../configs/sharedVars.js';
+import {absolutePath,dockerfilePath,folderName} from '../configs/sharedVars.js';
 import {nodeDefaultdockerfile} from '../docker/templates/node.dockerfile.js';
 
 // console.log({absolutePath})
 // const newabsolutePath=await absolutePath;
 // console.log(newabsolutePath)
-const docker=new Docker();
+
+const macSocket = `${os.homedir()}/.docker/run/docker.sock`;
+const defaultSocket = '/var/run/docker.sock';
+const selectedSocket = fs.existsSync(macSocket) ? macSocket : defaultSocket;
+const docker=new Docker({socketPath:selectedSocket});
 // const dockerfilePath=path.join(absolutePath,'Dockerfile');
 
 //clone repo k bdd ye function chlega 
@@ -46,7 +51,9 @@ export async function runDockerode() {
                     if(err){
                         console.error('Build error occured ',err);
                     }else{
-                        console.log('Succesfully build the image for your git repo...')
+                        console.log('Succesfully build the image for your git repo...');
+                        // to cleanup the cloned..
+                        fs.rmSync(absolutePath,{recursive:true})
                     }
                 }
                 function onProgress(event){
@@ -57,7 +64,8 @@ export async function runDockerode() {
                 }
                 //container bhi bnana pdega
                 docker.createContainer({
-                    Image:`check-this:latest`,
+                    // Image:`check-this:latest`,
+                    Image:`${folderName}-image`,
                     name:`container-${Date.now()}`,
                     ExposedPorts:{'3000/tcp':{}},
                     HostConfig:{
@@ -83,3 +91,5 @@ export async function runDockerode() {
         console.log('Error occured while building the image: ', err)
     }
 }
+
+// await runDockerode()

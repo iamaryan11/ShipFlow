@@ -29,11 +29,15 @@ async function cloneRepo(){
         if(!fs.existsSync(absolutePath)){
             // we have checked first so that folder exists krta hai, to app crash na krde
             // socket.emit('logss','cloning your repository')
-            io.emit('cloning your repo')
+            // io.emit('cloning your repo')
             await git.clone(userRepoUrl,absolutePath);
             console.log('clone successfull') // we will emit this using socket.io later on
             await runDockerode();
 
+        }
+        else{
+            // when folder already exists
+            await runDockerode();
         }
     }catch(error){
         console.log(`Error cloning the repo, the link might be broken or the repo is private ${error}`)
