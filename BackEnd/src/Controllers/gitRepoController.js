@@ -22,7 +22,7 @@ const userRepoUrl=`https://github.com/iamaryan11/setup`; // will make this dynam
 
 // dockerfilePath --> will write this in dockerController
 // io.on('connection')
-async function cloneRepo(){
+export async function cloneRepo(){
     // we will clone the repo first:
     try{
         // try me to hi body se fetch kroge repo url and all...

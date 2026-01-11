@@ -9,15 +9,23 @@ const mainServer=createServer(app);
 
 import {shipFlowMasterDB} from './configs/db.js';
 import {redisClient} from './configs/redisDb.js';
-
+import repoRoute from './routes/cloneRepoRoute.js';
 
 app.use(express.json())
 const io=new Server(mainServer,{
     cors:{origin:"*"} // (only for testing purpose) bdal dena isko, not safe for prod
 });
+
+
+
 app.get('/',(req,res)=>{
     res.send('Hello ShipFlow, All good');
 })
+
+
+app.use('/build',repoRoute)
+
+
 
 io.on('connection',(socket)=>{
     console.log('user is connected ', socket.id);
