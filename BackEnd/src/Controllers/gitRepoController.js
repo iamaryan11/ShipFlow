@@ -4,7 +4,7 @@ import fs from 'fs';
 import {fileURLToPath} from 'url';
 import {io} from '../index.js'
 import tar from 'tar-fs'; // need to bundle the files, rather then passing them as object to the docker(for mac only)
-import {folderName,absolutePath,dockerfilePath} from '../configs/sharedVars.js';
+import {folderName,absolutePath,dockerfilePath} from '../configs/sharedVarsController.js';
 import {runDockerode} from './dockerodeController.js';
 
 const git=simpleGit();
@@ -22,25 +22,28 @@ const userRepoUrl=`https://github.com/iamaryan11/setup`; // will make this dynam
 
 // dockerfilePath --> will write this in dockerController
 // io.on('connection')
-export async function cloneRepo(){
+export async function cloneRepo(req,res,next){
     // we will clone the repo first:
     try{
         // try me to hi body se fetch kroge repo url and all...
+        
         if(!fs.existsSync(absolutePath)){
             // we have checked first so that folder exists krta hai, to app crash na krde
             // socket.emit('logss','cloning your repository')
             // io.emit('cloning your repo')
             await git.clone(userRepoUrl,absolutePath);
             console.log('clone successfull') // we will emit this using socket.io later on
-            await runDockerode();
+            // await runDockerode();
 
         }
-        else{
-            // when folder already exists
-            await runDockerode();
-        }
+        // else{
+        //     // when folder already exists
+        //     await runDockerode();
+        // }
+        next()
     }catch(error){
         console.log(`Error cloning the repo, the link might be broken or the repo is private ${error}`)
+        next(error)
         return;
         // we will send the logs from here to using socket.io
     }

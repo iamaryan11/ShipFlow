@@ -4,7 +4,7 @@ import fs from 'fs';
 import tar from 'tar-fs';
 import os from 'os';
 // import {__filename,__dirname,absolutePath} from './gitRepoController.js'; 
-import {absolutePath,dockerfilePath,folderName} from '../configs/sharedVars.js';
+import {absolutePath,dockerfilePath,folderName} from '../configs/sharedVarsController.js';
 import {nodeDefaultdockerfile} from '../docker/templates/node.dockerfile.js';
 
 // console.log({absolutePath})
