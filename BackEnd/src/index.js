@@ -35,7 +35,8 @@ io.on('connection',(socket)=>{
 
 const connectDb_runServer=async()=>{
     try{
-        await Promise.all([shipFlowMasterDB(),redisClient.connect()])
+        // await Promise.all([shipFlowMasterDB(),redisClient.connect()])
+        await Promise.all([true])
         console.log(`Master database and REDIS connected succesfully`);
         mainServer.listen(process.env.BACKEND_PORT,()=>{
         console.log(`Both the server are running on port: ${process.env.BACKEND_PORT}`)

@@ -13,13 +13,26 @@ export async function getPaths(req,res,next){
 
 // const userRepoUrl=`https://github.com/iamaryan11/setup`;
 try{
+
+    // important note: aryan the foldername should be all lower case (ek check lgadena aur convert kr dena)
     const {folderName,userRepoUrl}=req.body;
     console.log(folderName)
     console.log(userRepoUrl)
 
-    req.absolutePath=path.join(__dirname,`../../temp`,folderName);
-    req.dockerfilePath=path.join(absolutePath,'Dockerfile')
-    next();
+    // req.absolutePath=path.join(__dirname,`../../temp`,folderName);
+    // const absolutePath=path.join(__dirname,`../../temp`,folderName);
+    // console.log(absolutePath)
+
+    // // req.dockerfilePath=path.join(absolutePath,'Dockerfile')
+    // const dockerfilePath=path.join(absolutePath,'Dockerfile')
+    // console.log(dockerfilePath)
+
+    //  this is what we do we tie them with request so that next middleware or function can see them
+        req.folderName = folderName;
+        req.userRepoUrl = userRepoUrl;
+        req.absolutePath = path.join(__dirname, `../../temp`, folderName);
+        req.dockerfilePath = path.join(req.absolutePath, 'Dockerfile');
+        next()
 
 }catch(err){
     res.send(`Error occured while generating the required paths ${err}`)

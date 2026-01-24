@@ -4,9 +4,9 @@ import fs from 'fs';
 import {fileURLToPath} from 'url';
 import {io} from '../index.js'
 import tar from 'tar-fs'; // need to bundle the files, rather then passing them as object to the docker(for mac only)
-import {folderName,absolutePath,dockerfilePath} from '../configs/sharedVarsController.js';
-import {runDockerode} from './dockerodeController.js';
-
+// import {folderName,absolutePath,dockerfilePath} from '../configs/sharedVarsController.js';
+// import {runDockerode} from './dockerodeController.js';
+// import {absolutePath} from '../configs/sharedVarsController.js';
 const git=simpleGit();
 
 // export const __filename=fileURLToPath(import.meta.url);
@@ -14,7 +14,7 @@ const git=simpleGit();
 
 
 // will be inside a function afterwards (right now its just basiz setup)
-const userRepoUrl=`https://github.com/iamaryan11/setup`; // will make this dynamic afterwards
+// const userRepoUrl=`https://github.com/iamaryan11/setup`; // will make this dynamic afterwards
 
 // export const folderName=`check-this`; // will also make this dynamic
 
@@ -24,9 +24,9 @@ const userRepoUrl=`https://github.com/iamaryan11/setup`; // will make this dynam
 // io.on('connection')
 export async function cloneRepo(req,res,next){
     // we will clone the repo first:
+        const { userRepoUrl, absolutePath } = req; // Pull from req object
     try{
         // try me to hi body se fetch kroge repo url and all...
-        
         if(!fs.existsSync(absolutePath)){
             // we have checked first so that folder exists krta hai, to app crash na krde
             // socket.emit('logss','cloning your repository')
@@ -43,9 +43,9 @@ export async function cloneRepo(req,res,next){
         next()
     }catch(error){
         console.log(`Error cloning the repo, the link might be broken or the repo is private ${error}`)
-        next(error)
+        // next()
         return;
         // we will send the logs from here to using socket.io
     }
 }
-await cloneRepo();
+// await cloneRepo();
