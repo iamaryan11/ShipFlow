@@ -3,49 +3,82 @@ import path from 'path';
 import fs from 'fs';
 import {fileURLToPath} from 'url';
 import {io} from '../index.js'
-import tar from 'tar-fs'; // need to bundle the files, rather then passing them as object to the docker(for mac only)
-// import {folderName,absolutePath,dockerfilePath} from '../configs/sharedVarsController.js';
-// import {runDockerode} from './dockerodeController.js';
-// import {absolutePath} from '../configs/sharedVarsController.js';
+import tar from 'tar-fs';
+import isGitHubUrl from 'is-github-url'
+import { encrypt_env } from '../helpers/encryp-decrpy.js';
+import { Project } from '../models/project.js';
+import { User } from '../models/user.js';
+import { sanitizeFilter } from 'mongoose';
+
 const git=simpleGit();
 
-// export const __filename=fileURLToPath(import.meta.url);
-// export const __dirname=path.dirname(__filename);
 
-
-// will be inside a function afterwards (right now its just basiz setup)
-// const userRepoUrl=`https://github.com/iamaryan11/setup`; // will make this dynamic afterwards
-
-// export const folderName=`check-this`; // will also make this dynamic
-
-// export const absolutePath=path.join(__dirname,`../../temp`,folderName) // absolute path and not relative cause I think that's what docker wants from me
-
-// dockerfilePath --> will write this in dockerController
-// io.on('connection')
 export async function cloneRepo(req,res,next){
-    // we will clone the repo first:
-        const { userRepoUrl, absolutePath } = req; // Pull from req object
+        // console.log(result)
+        // console.log('here is the result passed from usermiddleware', req.result)
+        const userId=req.result._id;
+        console.log('check for user info when resolving for undefined id ',userId);
+        // console.log('user id check brother ',userId)
+
+        // recently: 11 june
+        // const { name,repoUrl, absolutePath,envVariables } = req.body;
+        const { name,repoUrl,envVariables } = req.body;
+        console.log('ye rhi request body ', req.body)
+        // const {absolutePath}=req.body.absolutePath;
+
+        const passedAbsolutePath=req.absolutePath;
+        console.log('Absolute path from gitRepo controller ', passedAbsolutePath);
+
     try{
-        // try me to hi body se fetch kroge repo url and all...
-        if(!fs.existsSync(absolutePath)){
-            // we have checked first so that folder exists krta hai, to app crash na krde
-            // socket.emit('logss','cloning your repository')
-            // io.emit('cloning your repo')
-            await git.clone(userRepoUrl,absolutePath);
+
+        if(!name||!repoUrl){
+            throw new Error(`Field for project are missing, kindly recheck`)
+        }
+
+        // /Users/aryan_luv/Desktop/MY WORKSPACE/myProjects/ShipFlow/BackEnd/temp
+        if(!fs.existsSync(passedAbsolutePath)){
+            
+            // console.log('repo url check...',repoUrl)
+
+            if(!isGitHubUrl(repoUrl,{repository:true})){
+                throw new Error(`The provided repo URL is invalid, kindly checkit`)
+            }
+
+            const encryptEnvVars=envVariables.map(single_env=>{
+
+                const {key,value}=single_env;
+
+                if(!key||!value){
+                    throw new Error(`Missing fields in the env object`)
+                }
+                return{
+                    key:single_env.key,
+                    value:encrypt_env(single_env.value.toString())
+                }
+            }).filter(item=>item!==null);
+
+
+            // console.log(`here are the encrypted envss ${encryptEnvVars}`) // gives object object so dont use ${} for logging
+
+            //   console.log(`here are the encrypted envss `,encryptEnvVars)
+            
+            req.body.envVariables=encryptEnvVars;
+            req.body.owner=userId
+            // console.log('this is whats getting saved ',req.body);
+            const project= await Project.create(req.body);
+            console.log('project ke bare me jo bhi jana chate ho wo ye hai ', project)
+            // const projectId=project._id;
+            // console.log('here is the projectId ', projectId);
+
+            // later on improve this as hum saari info nhi send krenge for security concerns
+            req.projectInfo=project; // pass krdia isko
+            await git.clone(repoUrl,passedAbsolutePath);
             console.log('clone successfull') // we will emit this using socket.io later on
-            // await runDockerode();
 
         }
-        // else{
-        //     // when folder already exists
-        //     await runDockerode();
-        // }
         next()
     }catch(error){
         console.log(`Error cloning the repo, the link might be broken or the repo is private ${error}`)
-        // next()
         return;
-        // we will send the logs from here to using socket.io
     }
 }
-// await cloneRepo();

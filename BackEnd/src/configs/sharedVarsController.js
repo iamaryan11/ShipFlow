@@ -3,7 +3,9 @@ import { fileURLToPath } from 'url';
 
 const __filename=fileURLToPath(import.meta.url);
 const __dirname=path.dirname(__filename);
-
+console.log('Directory name is ',__dirname);
+const newPath=path.resolve(__dirname,'../../temp')
+console.log('new path is ', newPath);
 
 export async function getPaths(req,res,next){
 
@@ -19,6 +21,8 @@ try{
     console.log(folderName)
     console.log(userRepoUrl)
 
+    // const newPath=path.resolve(__dirname,'../../temp')
+    // console.log('new path is ', newPath);
     // req.absolutePath=path.join(__dirname,`../../temp`,folderName);
     // const absolutePath=path.join(__dirname,`../../temp`,folderName);
     // console.log(absolutePath)
@@ -30,7 +34,15 @@ try{
     //  this is what we do we tie them with request so that next middleware or function can see them
         req.folderName = folderName;
         req.userRepoUrl = userRepoUrl;
-        req.absolutePath = path.join(__dirname, `../../temp`, folderName);
+        // req.absolutePath = path.join(__dirname, `../../temp`, folderName);
+        // req.absolutePath = path.join(__dirname, `../../temp`, folderName);
+
+        // fixed the path error:
+        req.absolutePath=path.resolve(__dirname,'../../temp');
+
+        console.log('the absolute path fixed one is ',req.absolutePath);
+
+        
         req.dockerfilePath = path.join(req.absolutePath, 'Dockerfile');
         next()
 

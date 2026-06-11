@@ -4,14 +4,20 @@ import dotenv from 'dotenv'
 dotenv.config();
 import {createServer} from 'http';
 import {Server} from 'socket.io';
+import cookieParser from 'cookie-parser'
 const app=express();
 const mainServer=createServer(app);
 
 import {shipFlowMasterDB} from './configs/db.js';
 import {redisClient} from './configs/redisDb.js';
 import repoRoute from './routes/cloneRepoRoute.js';
+import { onBoardRouter } from './routes/onBoardUser.js';
+import { authRouter } from './routes/authRouter.js';
+import { rateLimiter } from './middlewares/slidingWinRatelim.js';
 
 app.use(express.json())
+app.use(cookieParser())
+app.use(rateLimiter);
 const io=new Server(mainServer,{
     cors:{origin:"*"} // (only for testing purpose) bdal dena isko, not safe for prod
 });
@@ -22,7 +28,11 @@ app.get('/',(req,res)=>{
     res.send('Hello ShipFlow, All good');
 })
 
+app.use('/user',onBoardRouter);
+app.use('/user',authRouter);
 
+// api endpoint: localhost/priviliged/genesis
+app.use('/priviliged',onBoardRouter)
 app.use('/build',repoRoute)
 
 
@@ -35,8 +45,9 @@ io.on('connection',(socket)=>{
 
 const connectDb_runServer=async()=>{
     try{
-        // await Promise.all([shipFlowMasterDB(),redisClient.connect()])
-        await Promise.all([true])
+        await Promise.all([shipFlowMasterDB(),redisClient.connect()])
+        // await Promise.all([shipFlowMasterDB()])
+        // await Promise.all([true])
         console.log(`Master database and REDIS connected succesfully`);
         mainServer.listen(process.env.BACKEND_PORT,()=>{
         console.log(`Both the server are running on port: ${process.env.BACKEND_PORT}`)

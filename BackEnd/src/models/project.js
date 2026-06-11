@@ -24,6 +24,7 @@ const projectSchema=new Schema({
     status:{
         type:String,
         enum:['Idle','Queue','Building','Ready','Failed'],
+        default:'Building',
     },
 //     resources: { // will see this afterwards
 //     cpu: Number,
@@ -35,14 +36,17 @@ const projectSchema=new Schema({
 //     type: String,
 //     enum: ["PLAYGROUND", "FORGE", "TITAN"]
 //   }
-    envVariables:{
-        type:Map,
-        of:String
-    },
+    envVariables:[{
+        // type:Map,
+        // of:String
+        key:String,
+        value:String
+    }],
+    
     owner:{
         type:mongoose.Schema.Types.ObjectId,
         ref:'User',
-        required:true,
+        // required:true, change this after you are done writing authFlow
     },
 
 },{timestamps:true});
