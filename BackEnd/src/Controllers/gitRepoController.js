@@ -9,6 +9,7 @@ import { encrypt_env } from '../helpers/encryp-decrpy.js';
 import { Project } from '../models/project.js';
 import { User } from '../models/user.js';
 import { sanitizeFilter } from 'mongoose';
+import { detectTechStack,generateFallbackDockerfile } from '../utils/detector.js';
 
 const git=simpleGit();
 
@@ -65,16 +66,33 @@ export async function cloneRepo(req,res,next){
             req.body.envVariables=encryptEnvVars;
             req.body.owner=userId
             // console.log('this is whats getting saved ',req.body);
-            const project= await Project.create(req.body);
-            console.log('project ke bare me jo bhi jana chate ho wo ye hai ', project)
+            const project=await Project.create(req.body);
+            console.log('project ke bare me jo bhi jana chate ho wo ye hai ',project)
             // const projectId=project._id;
-            // console.log('here is the projectId ', projectId);
+            // console.log('here is the projectId ',projectId);
 
             // later on improve this as hum saari info nhi send krenge for security concerns
             req.projectInfo=project; // pass krdia isko
             await git.clone(repoUrl,passedAbsolutePath);
             console.log('clone successfull') // we will emit this using socket.io later on
+            
+            // yhn pr detectTechstack fn ko call krenge: args: repo=passedAbsolutePath
+            const techStack=detectTechStack(passedAbsolutePath);
+            console.log(`Detected techstack in the gitrepocontroller is ${techStack.type}`)
 
+            if(techStack.type==='UNKNOWN'){
+                return res.status(400).json({
+                    error:"Unsupported TechStack detected, we are sorry..",
+                })
+            }
+
+            // if the cloned repo does not have a dockerfile or build configs
+            if(techStack.type!=='CUSTOM'){
+                console.log(`Using the default dockerfile by our system for ${techStack.type} stack`)
+                generateFallbackDockerfile(techStack.type,passedAbsolutePath);
+            }
+
+            console.log('does it even came uptil here')
         }
         next()
     }catch(error){
