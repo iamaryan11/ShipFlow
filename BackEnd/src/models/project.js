@@ -13,7 +13,7 @@ const projectSchema=new Schema({
     },
     subdomain:{
         type:String,
-        // unique:true,
+        unique:true,
     },
     port:{
         type:Number,

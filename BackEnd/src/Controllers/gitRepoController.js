@@ -23,9 +23,11 @@ export async function cloneRepo(req,res,next){
 
         // recently: 11 june
         // const { name,repoUrl, absolutePath,envVariables } = req.body;
-        const { name,repoUrl,envVariables } = req.body;
+        const { name,repoUrl,subdomain,envVariables } = req.body;
         console.log('ye rhi request body ', req.body)
         // const {absolutePath}=req.body.absolutePath;
+
+        console.log('check for the subdomain from gitRepo ',subdomain);
 
         const passedAbsolutePath=req.absolutePath;
         console.log('Absolute path from gitRepo controller ', passedAbsolutePath);
@@ -63,11 +65,31 @@ export async function cloneRepo(req,res,next){
 
             //   console.log(`here are the encrypted envss `,encryptEnvVars)
             
-            req.body.envVariables=encryptEnvVars;
-            req.body.owner=userId
+            // req.body.envVariables=encryptEnvVars;
+            // req.body.owner=userId
+            // req.body.subdomain=subdomain.toLowerCase();
+            // req.body.status="Queued",
             // console.log('this is whats getting saved ',req.body);
-            const project=await Project.create(req.body);
+
+
+            // below create(req.body) was working fine before subdomain work
+            // const project=await Project.create(req.body);
+
+            const projectPayload = {
+                name:req.body.name||"Untitled Project",
+                repoUrl,
+                envVariables:encryptEnvVars,
+                owner:userId,
+                subdomain:subdomain.toLowerCase(),
+                status:"Queue"
+            };
+            console.log('this is whats getting saved ',projectPayload);
+            const project=await Project.create(projectPayload);
+
+
             console.log('project ke bare me jo bhi jana chate ho wo ye hai ',project)
+
+            console.log('Current project status is ',project.status)
             // const projectId=project._id;
             // console.log('here is the projectId ',projectId);
 
