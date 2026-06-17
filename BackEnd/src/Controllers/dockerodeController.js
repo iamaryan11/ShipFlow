@@ -8,10 +8,15 @@ import os from 'os';
 import { decrypt_env } from '../helpers/encryp-decrpy.js';
 import { Project } from '../models/project.js';
 
+import { registerProjectRoute } from '../Services/caddyService.js';
+
+
 const macSocket=`${os.homedir()}/.docker/run/docker.sock`;
 const defaultSocket='/var/run/docker.sock';
 const selectedSocket=fs.existsSync(macSocket)?macSocket:defaultSocket;
 const docker=new Docker({socketPath:selectedSocket});
+
+
 
 export async function runDockerode(absolutePath, dockerfilePath, folderName, projectInfo) {
     // const projectId=req.projectInfo._id;
@@ -86,15 +91,43 @@ export async function runDockerode(absolutePath, dockerfilePath, folderName, pro
 
         console.log(`Crearing container linked to host port: ${assignedPort}`);
 
-        // Handle decrypted environment variables
-        const environmentVariables = project.envVariables.map(e => {
+        // work on internal port;
+
+        // Handle decrypted environment variables (commented for handling internal port)
+
+        // const environmentVariables = project.envVariables.map(e => {
+        //     try {
+        //         return `${e.key}=${decrypt_env(e.value)}`;
+        //     } catch (err) {
+        //         console.error(`decryption rrror on [${e.key}]:`, err.message);
+        //         return `${e.key}=ERROR_UNABLE_TO_DECRYPT`;
+        //     }
+        // });
+
+        
+        let internalContainerPort="8000";
+        const environmentVariables=project.envVariables.map(e=>{
             try {
-                return `${e.key}=${decrypt_env(e.value)}`;
-            } catch (err) {
+                const decryptedValue=decrypt_env(e.value);
+
+                // If this specific key is 'PORT', capture its decrypted value!
+                if(e.key.toUpperCase()==='PORT'){
+                    internalContainerPort=decryptedValue.trim();
+                }
+                // Return exactly what your setup was returning before
+                return `${e.key}=${decryptedValue}`;
+            }catch(err){
                 console.error(`decryption rrror on [${e.key}]:`, err.message);
                 return `${e.key}=ERROR_UNABLE_TO_DECRYPT`;
             }
         });
+
+        const dockerPortKey=`${internalContainerPort}/tcp`;
+        console.log('Internal targeted port decrypted is ', dockerPortKey)
+
+
+
+
 
         // Await the creation of the container directly
         const container = await docker.createContainer({
@@ -103,10 +136,11 @@ export async function runDockerode(absolutePath, dockerfilePath, folderName, pro
             // here we have to enter the envs bhaii chlo krte as soon as i will get time
             Env: environmentVariables,
             // ExposedPorts:{ '1112/tcp':{} },
-            ExposedPorts: { '8000/tcp': {} },
+            // ExposedPorts: { '8000/tcp': {} },
+            ExposedPorts: {[dockerPortKey]:{}},
             HostConfig: {
                 PortBindings: {
-                    '8000/tcp': [{ HostPort: assignedPort.toString() }]
+                    [dockerPortKey]:[{HostPort:assignedPort.toString() }]
                 }
             }
         });
@@ -129,12 +163,32 @@ export async function runDockerode(absolutePath, dockerfilePath, folderName, pro
             projectId, 
             { 
                 containerId: container.id, // Safely captured from the newly created container instance!
-                status: 'Ready' 
+                internalPort:internalContainerPort,
+                status: 'Reverse Proxy in progress' 
             },
             // { new: true }
             {returnDocument:'after'}
         );
         console.log(`Deployement succesfull, logged from dockerController`, updatedProject);
+
+        // for caddy configuration right now:
+        console.log('logg the project document from dockerode controller so that we can know, its fine for caddy intergration ', updatedProject);
+
+        const chosenSubdomain=updatedProject.subdomain;
+    
+        // do we really need to make another DB call or can we use assingedPort direclty please check aryan
+        const portFromDb=updatedProject.port; 
+
+        await registerProjectRoute(chosenSubdomain,portFromDb);
+
+        const projectLiveon=`${chosenSubdomain}.shipflow.in`;
+        console.log('Hello user apka project live hai at: ',projectLiveon)
+        updatedProject.liveUrl=projectLiveon;
+        updatedProject.status="Ready";
+        await updatedProject.save();
+
+        console.log(`Web App deployed successfully, Live url: ${chosenSubdomain}.shipflow.in on port ${portFromDb}`);
+
 
     } catch (err) {
         // console.log('Error occurred during build process: ', err);
@@ -143,10 +197,3 @@ export async function runDockerode(absolutePath, dockerfilePath, folderName, pro
     }
 }
 
-// Moved the Logic: The block starting with docker.createContainer was moved inside the onFinished function.
-
-// Lowercase Tags: Docker does not allow uppercase characters in image tags. If your Postman request sends "folderName": "MyProject", the build would fail. I added .toLowerCase() to handle this.
-
-// Cleanup Timing: I moved the fs.rmSync inside the successful container start callback. If you delete the folder while the build is still running, the build will fail because it loses its source files.
-
-// Error Handling: Added checks to stop the execution if the build fails, so it doesn't try to start a non-existent container.

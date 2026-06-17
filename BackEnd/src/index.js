@@ -14,6 +14,7 @@ import repoRoute from './routes/cloneRepoRoute.js';
 import { onBoardRouter } from './routes/onBoardUser.js';
 import { authRouter } from './routes/authRouter.js';
 import { rateLimiter } from './middlewares/slidingWinRatelim.js';
+import { initializeCaddy } from './Services/caddyService.js';
 
 app.use(express.json())
 app.use(cookieParser())
@@ -45,7 +46,7 @@ io.on('connection',(socket)=>{
 
 const connectDb_runServer=async()=>{
     try{
-        await Promise.all([shipFlowMasterDB(),redisClient.connect()])
+        await Promise.all([shipFlowMasterDB(),redisClient.connect(),initializeCaddy()])
         // await Promise.all([shipFlowMasterDB()])
         // await Promise.all([true])
         console.log(`Master database and REDIS connected succesfully`);

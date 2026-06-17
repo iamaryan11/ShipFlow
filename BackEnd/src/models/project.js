@@ -23,7 +23,7 @@ const projectSchema=new Schema({
     },
     status:{
         type:String,
-        enum:['Idle','Queue','Building','Ready','Failed'],
+        enum:['Idle','Queue','Building','Reverse Proxy in progress','Ready','Failed'],
         default:'Building',
     },
 //     resources: { // will see this afterwards
@@ -43,6 +43,10 @@ const projectSchema=new Schema({
         value:String
     }],
     
+    internalPort: { type: String, default: "8000" },
+
+    liveUrl:{type:String},
+
     owner:{
         type:mongoose.Schema.Types.ObjectId,
         ref:'User',
