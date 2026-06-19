@@ -9,7 +9,7 @@ import { decrypt_env } from '../helpers/encryp-decrpy.js';
 import { Project } from '../models/project.js';
 
 import { registerProjectRoute } from '../Services/caddyService.js';
-
+import { addDeploymentToQueue } from '../Services/queueService.js';
 
 const macSocket=`${os.homedir()}/.docker/run/docker.sock`;
 const defaultSocket='/var/run/docker.sock';
@@ -45,6 +45,7 @@ export async function runDockerode(absolutePath, dockerfilePath, folderName, pro
 
     try {
         console.log('Docker started building the image...');
+
 
         // Wrap the old callback build method into a clean, modern Promise
         const buildStream = await docker.buildImage(pack, { t: imageName });

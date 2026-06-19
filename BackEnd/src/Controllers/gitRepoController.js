@@ -10,6 +10,7 @@ import { Project } from '../models/project.js';
 import { User } from '../models/user.js';
 import { sanitizeFilter } from 'mongoose';
 import { detectTechStack,generateFallbackDockerfile } from '../utils/detector.js';
+// import { addDeploymentToQueue } from '../Services/queueService.js';
 
 const git=simpleGit();
 
@@ -85,6 +86,12 @@ export async function cloneRepo(req,res,next){
             };
             console.log('this is whats getting saved ',projectPayload);
             const project=await Project.create(projectPayload);
+
+            // Bull mq integration here:
+            // const projId=project._id;
+            // const job=await addDeploymentToQueue(projId, { passedAbsolutePath, dockerfilePath, folderName })
+
+
 
 
             console.log('project ke bare me jo bhi jana chate ho wo ye hai ',project)

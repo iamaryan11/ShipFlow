@@ -14,6 +14,7 @@ import repoRoute from './routes/cloneRepoRoute.js';
 import { onBoardRouter } from './routes/onBoardUser.js';
 import { authRouter } from './routes/authRouter.js';
 import { rateLimiter } from './middlewares/slidingWinRatelim.js';
+import './Workers/deployWorker.js';
 import { initializeCaddy } from './Services/caddyService.js';
 
 app.use(express.json())
