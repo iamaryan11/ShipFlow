@@ -12,7 +12,7 @@ const workerConnection = new IORedis(redisConfig.connectionString, {
     tls:redisConfig.tls
 });
 
-console.log('Deploy Worker is online and listening for ShipFlow jobs...');
+console.log('worker listening for jobs');
 
 
 const deployWorker = new Worker(
@@ -57,7 +57,7 @@ const deployWorker = new Worker(
     },
     {
         connection: workerConnection,
-        concurrency: 1 // 🔒 Process 1 deployment at a time sequentially
+        concurrency: 1 
     }
 );
 

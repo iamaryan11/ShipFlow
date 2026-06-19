@@ -13,4 +13,4 @@ export const deployQueue = new Queue('shipflow-deployments', {
     connection: queueConnection
 });
 
-console.log('BullMQ: Deployment Queue initialized cleanly');
+console.log('BullMQ queue initalized');

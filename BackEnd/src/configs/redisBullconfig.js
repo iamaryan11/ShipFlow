@@ -14,4 +14,4 @@ export const redisConfig = {
     tls: DEPLOY_REDIS_URL?.startsWith('rediss://') ? {} : undefined 
 };
 
-console.log('BullMQ cloud infrastructure config loaded');
+console.log('BullMQ configurations loaded');

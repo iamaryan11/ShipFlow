@@ -17,7 +17,7 @@ export async function initializeCaddy() {
         });
         console.log("Caddy base server configuration initialized successfully.");
     } catch (error) {
-        console.error("Failed to initialize Caddy baseline configuration:", error.message);
+        console.error("Failed to initialize Caddy base configuration:", error.message);
     }
 }
 
