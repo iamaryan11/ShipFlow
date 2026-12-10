@@ -67,7 +67,7 @@ export async function dockerAid(req, res) {
             success: true,
             projectId: projectInfo._id,
             jobId: job.id,
-            message: "Deployment successfully added to queue. Compilation starting in background.",
+            message: "Deployment successfully added to queue, compilation starting in background.",
             status: "Queued"
         });
 

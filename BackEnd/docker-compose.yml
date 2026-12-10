@@ -1,0 +1,26 @@
+services:
+  caddy:
+    image: caddy:2-alpine
+    container_name: shipflow-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"               # Maps Mac's Port 80 -> Container's Port 80
+      - "443:443"             # Maps Mac's Port 443 -> Container's Port 443
+      - "127.0.0.1:2019:2019" # Maps ONLY Mac's localhost:2019 -> Container's Admin API
+    volumes:
+      - caddy_data:/data      # Saves TLS/SSL certificates permanently
+      - caddy_config:/config  # Saves dynamic JSON routes permanently
+    command: caddy run --environ --resume
+    environment:
+      - CADDY_ADMIN=0.0.0.0:2019
+    networks:
+      - platform-net
+
+networks:
+  platform-net:
+    name: platform-net
+    driver: bridge
+
+volumes:
+  caddy_data:
+  caddy_config:

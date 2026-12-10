@@ -52,7 +52,7 @@ const connectDb_runServer=async()=>{
         // await Promise.all([true])
         console.log(`Master database and REDIS connected succesfully`);
         mainServer.listen(process.env.BACKEND_PORT,()=>{
-        console.log(`Both the server are running on port: ${process.env.BACKEND_PORT}`)
+        console.log(`Server up on port: ${process.env.BACKEND_PORT}`)
 })
     }catch(error){
         console.log(`Error occured while connecting to the master database ${error}`);

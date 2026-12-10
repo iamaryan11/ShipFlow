@@ -40,7 +40,7 @@ const deployWorker = new Worker(
 
             await runDockerode(absolutePath, dockerfilePath, folderName, projectInfo);
             
-            console.log(`[Job ${job.id}] runDockerode finished execution flawlessly.`);
+            console.log(`[Job ${job.id}] runDockerode finished execution successfully.`);
             
             await Project.findByIdAndUpdate(projectInfo._id, { status: 'Ready' });
 

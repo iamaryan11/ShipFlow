@@ -9,6 +9,7 @@ export async function register(req,res,next){
         const {userName,emailId,password}=req.body;
         // console.log(req.body)
         validateUserOnboardPaylaod(req.body);
+        console.log(req.body)
         if(!userName||!emailId||!password){
             // res.send(`Please enter all the information`);
             throw new Error('Some fields are missing, kindly recheck')
