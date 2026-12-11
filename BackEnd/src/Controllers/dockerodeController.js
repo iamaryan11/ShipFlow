@@ -359,6 +359,7 @@ export async function runDockerode(absolutePath, dockerfilePath, folderName, pro
     } catch (err) {
         await Project.findByIdAndUpdate(projectId, { status: 'Failed' });
         console.error('Critical pipeline failure occurred:', err);
+        throw err; // Propagate error to BullMQ worker
     } finally {
         // Always clean up temporary cloned repo files whether build succeeded or failed
         if (absolutePath && fs.existsSync(absolutePath)) {
