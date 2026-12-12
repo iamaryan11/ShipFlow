@@ -15,6 +15,7 @@ import { onBoardRouter } from './routes/onBoardUser.js';
 import { authRouter } from './routes/authRouter.js';
 import { rateLimiter } from './middlewares/slidingWinRatelim.js';
 import { initializeCaddy } from './Services/caddyService.js';
+import lifecycleRouter from './routes/projectLifecycleRoute.js';
 
 app.use(express.json())
 app.use(cookieParser())
@@ -35,6 +36,7 @@ app.use('/user',authRouter);
 // api endpoint: localhost/priviliged/genesis
 app.use('/priviliged',onBoardRouter)
 app.use('/build',repoRoute)
+app.use('/project',lifecycleRouter);
 
 
 

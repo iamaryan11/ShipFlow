@@ -349,19 +349,21 @@ export async function runDockerode(absolutePath, dockerfilePath, folderName, pro
         // Route subdomain directly to internal Docker DNS name + internal port
         await registerProjectRoute(chosenSubdomain, containerName, internalContainerPort);
 
-        const projectLiveOn = `${chosenSubdomain}.shipflow.in`;
+        // const projectLiveOn = `${chosenSubdomain}.shipflow.in`;
+        // const projectLiveOn = `\https://${chosenSubdomain}.shipflow.in`;
+        const projectLiveOn = `https://${chosenSubdomain}.shipflow.in`;
         updatedProject.liveUrl = projectLiveOn;
         updatedProject.status = "Ready";
         await updatedProject.save();
 
-        console.log(`Web App deployed successfully! Live URL: http://${projectLiveOn} -> internal ${containerName}:${internalContainerPort}`);
+        console.log(`Web App deployed successfully! Live URL:${projectLiveOn} -> internal ${containerName}:${internalContainerPort}`);
 
     } catch (err) {
         await Project.findByIdAndUpdate(projectId, { status: 'Failed' });
         console.error('Critical pipeline failure occurred:', err);
-        throw err; // Propagate error to BullMQ worker
+        throw err; // if error -> then passing it to bullmq workers
     } finally {
-        // Always clean up temporary cloned repo files whether build succeeded or failed
+        // cleaning up temp repo builds
         if (absolutePath && fs.existsSync(absolutePath)) {
             fs.rmSync(absolutePath, { recursive: true, force: true });
             console.log('Cleaned up temp build directory.');

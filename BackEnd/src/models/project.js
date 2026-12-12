@@ -23,7 +23,7 @@ const projectSchema=new Schema({
     },
     status:{
         type:String,
-        enum:['Idle','Queue','Building','Reverse Proxy in progress','Ready','Failed'],
+        enum:['Idle','Queue','Building','Reverse Proxy in progress','Ready','Failed','Stopped'],
         default:'Building',
     },
 //     resources: { // will see this afterwards

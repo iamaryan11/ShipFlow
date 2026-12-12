@@ -65,7 +65,7 @@ export async function login(req,res,next){
         }
 
         const token=jwt.sign({_id:user._id,emailId:user.emailId,pursuit:user.pursuit},process.env.JWT_KEY,{expiresIn:60*60*1000});
-
+        res.cookie('token',token,{maxAge: 60*60*1000});
         res.status(200).json({
             user:sendUserLoginResponse,
             message:`Login sucessful`,
