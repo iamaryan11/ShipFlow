@@ -6,9 +6,10 @@ import { deployWorker, workerConnection } from './Workers/deployWorker.js';
 
 async function startWorker() {
     try {
-        console.log('Booting ShipFlow Background Build Worker...');
+        console.log('Starting up shipFlow background build worker');
+        // console.log('Booting ShipFlow Background Build Worker...');
         await shipFlowMasterDB();
-        console.log('Worker connected to Master Database. Listening for BullMQ jobs...');
+        console.log('Worker connected to Master Database. Listening for BullMQ jobs');
     } catch (error) {
         console.error('Worker failed to connect to Master Database:', error);
         process.exit(1);

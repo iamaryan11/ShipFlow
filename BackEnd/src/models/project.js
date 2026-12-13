@@ -1,57 +1,65 @@
 import mongoose from 'mongoose';
-const {Schema}=mongoose;
-const projectSchema=new Schema({
-    name:{
-        type:String,
-        required:true,
-        minLength:3,
-        maxLength:15,
+const { Schema } = mongoose;
+
+const projectSchema = new Schema({
+    name: {
+        type: String,
+        required: true,
+        trim: true,
+        minLength: 3,
+        maxLength: 50,
     },
-    repoUrl:{
-        type:String,
-        required:true,
+    repoUrl: {
+        type: String,
+        required: true,
+        trim: true,
     },
-    subdomain:{
-        type:String,
-        unique:true,
+    subdomain: {
+        type: String,
+        required: true,
+        unique: true,
+        lowercase: true,
+        trim: true,
     },
-    port:{
-        type:Number,
+    port: {
+        type: Number,
     },
-    containerId:{
-        type:String, //dfo012de aise hoti hai you have seen this while setup
+    containerId: {
+        type: String,
     },
-    status:{
-        type:String,
-        enum:['Idle','Queue','Building','Reverse Proxy in progress','Ready','Failed','Stopped'],
-        default:'Building',
+    containerName: {
+        type: String,
     },
-//     resources: { // will see this afterwards
-//     cpu: Number,
-//     ram: Number,
-//     sleepAfter: Number,
-//     maxBuildTime: Number
-//   },
-//      createdUnderTier: {
-//     type: String,
-//     enum: ["PLAYGROUND", "FORGE", "TITAN"]
-//   }
-    envVariables:[{
-        // type:Map,
-        // of:String
-        key:String,
-        value:String
+    status: {
+        type: String,
+        enum: ['Idle', 'Queue', 'Building', 'Deploying', 'Reverse Proxy in progress', 'Ready', 'Failed', 'Stopped'],
+        default: 'Queue',
+    },
+    envVariables: [{
+        key: String,
+        value: String
     }],
-    
-    internalPort: { type: String, default: "8000" },
-
-    liveUrl:{type:String},
-
-    owner:{
-        type:mongoose.Schema.Types.ObjectId,
-        ref:'User',
-        // required:true, change this after you are done writing authFlow
+    internalPort: {
+        type: String,
+        default: '8000',
     },
+    liveUrl: {
+        type: String,
+    },
+    owner: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User',
+    },
+    rootDirectory: {
+        type: String,
+        default: '.',
+        trim: true,
+    },
+    startCommand: {
+    type: String,
+    default: '',
+    trim: true
+}
+}, { timestamps: true });
 
-},{timestamps:true});
-export const Project=mongoose.model('project',projectSchema);
+export const Project = mongoose.model('project', projectSchema);

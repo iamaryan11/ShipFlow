@@ -1,55 +1,38 @@
+import crypto from 'crypto';
+import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
-const __filename=fileURLToPath(import.meta.url);
-const __dirname=path.dirname(__filename);
-console.log('Directory name is ',__dirname);
-const newPath=path.resolve(__dirname,'../../temp')
-console.log('new path is ', newPath);
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
-export async function getPaths(req,res,next){
+const baseTempDir = path.resolve(__dirname, '../../temp');
 
-// export const folderName=`check-this`;
-// export const absolutePath=path.join(__dirname,`../../temp`,folderName);
-// export const dockerfilePath=path.join(absolutePath,'Dockerfile');
+export async function getPaths(req, res, next) {
+    try {
+        const { folderName, name, repoUrl, userRepoUrl } = req.body;
 
-// const userRepoUrl=`https://github.com/iamaryan11/setup`;
-try{
+        // Fallback to project `name` if `folderName` isn't sent in req.body
+        const rawFolder = (folderName || name || 'app').toLowerCase().replace(/[^a-z0-9-]/g, '-');
+        const buildUuid = crypto.randomUUID().slice(0, 8);
+        const uniqueBuildFolder = `${rawFolder}-${buildUuid}`;
 
-    // important note: aryan the foldername should be all lower case (ek check lgadena aur convert kr dena)
-    const {folderName,userRepoUrl}=req.body;
-    console.log(folderName)
-    console.log(userRepoUrl)
+        // Ensure parent temp/ directory exists
+        fs.mkdirSync(baseTempDir, { recursive: true });
 
-    // const newPath=path.resolve(__dirname,'../../temp')
-    // console.log('new path is ', newPath);
-    // req.absolutePath=path.join(__dirname,`../../temp`,folderName);
-    // const absolutePath=path.join(__dirname,`../../temp`,folderName);
-    // console.log(absolutePath)
+        req.folderName = rawFolder;
+        req.userRepoUrl = userRepoUrl || repoUrl;
+        req.absolutePath = path.join(baseTempDir, uniqueBuildFolder);
 
-    // // req.dockerfilePath=path.join(absolutePath,'Dockerfile')
-    // const dockerfilePath=path.join(absolutePath,'Dockerfile')
-    // console.log(dockerfilePath)
+        // Leave null until gitRepoController clones & checks if a custom Dockerfile exists
+        req.dockerfilePath = null;
 
-    //  this is what we do we tie them with request so that next middleware or function can see them
-        req.folderName = folderName;
-        req.userRepoUrl = userRepoUrl;
-        // req.absolutePath = path.join(__dirname, `../../temp`, folderName);
-        // req.absolutePath = path.join(__dirname, `../../temp`, folderName);
-
-        // fixed the path error:
-        req.absolutePath=path.resolve(__dirname,'../../temp');
-
-        console.log('the absolute path fixed one is ',req.absolutePath);
-
-        
-        req.dockerfilePath = path.join(req.absolutePath, 'Dockerfile');
-        next()
-
-}catch(err){
-    res.send(`Error occured while generating the required paths ${err}`)
-    next(err)
-}
-// created this file to avoid circular dependency issue between the git and docker Controller
-
+        console.log('Assigned isolated build path:', req.absolutePath);
+        next();
+    } catch (err) {
+        console.error('Error occurred while generating the required paths:', err);
+        return res.status(500).json({
+            error: `Error occurred while generating the required paths: ${err.message}`
+        });
+    }
 }

@@ -20,6 +20,6 @@ export async function addDeploymentToQueue(projectId, payload) {
         removeOnFail: { age: 86400 }      // Keep failures for 24 hours to debug
     };
 
-    // Add to the queue and return the job object (so the controller can grab the ID)
+    // Add to the queue and return the job object so the controller can grab the id
     return await deployQueue.add(jobName, jobData, jobOptions);
 }
