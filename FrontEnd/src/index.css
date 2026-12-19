@@ -288,3 +288,300 @@
   border: 0 !important;
   white-space: nowrap !important;
 }
+
+/* Skip link: hidden until keyboard focus */
+.sf-skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 50;
+  padding: 6px 10px;
+  background-color: var(--panel);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-decoration: none;
+  transform: translateY(-140%);
+  transition: transform var(--transition);
+}
+
+.sf-skip-link:focus {
+  transform: translateY(0);
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Landing pipeline tab rail & gliding sharp-edged indicator (<= 150ms, no pill radius) */
+.sf-tab-indicator {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background-color: var(--accent);
+  transform-origin: left center;
+  transition: transform var(--transition), width var(--transition);
+  pointer-events: none;
+}
+
+.sf-tab-btn[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  border-bottom: 2px solid transparent;
+}
+
+@media (forced-colors: active) {
+  .sf-tab-indicator {
+    display: none;
+  }
+
+  .sf-tab-btn[aria-selected="true"]::after {
+    border-bottom-color: Highlight;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .sf-status-pulse {
+    animation: none;
+  }
+
+  .sf-landing-cursor-ring,
+  .sf-landing-cursor-dot {
+    display: none !important;
+  }
+
+  .sf-spot-card::before,
+  .sf-spot-card::after,
+  .sf-spot-surface-x,
+  .sf-spot-surface-y,
+  .sf-click-reticle {
+    display: none !important;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Landing-page scoped visual add-ons (never applied globally)
+   --------------------------------------------------------------------------- */
+.sf-landing-cursor-ring,
+.sf-landing-cursor-dot {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0;
+  will-change: transform, width, height, opacity;
+}
+
+/* Scoped landing-page surface coordinate lines (zero gradients/blurs/glows) */
+.sf-spot-surface-x,
+.sf-spot-surface-y {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  will-change: transform, opacity;
+  transition: opacity var(--transition);
+}
+
+/* Scoped landing-page click reticle (pooled, GPU transform/opacity only, <= 150ms) */
+.sf-click-reticle {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 28px;
+  height: 28px;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--border-strong));
+  border-radius: 4px;
+  pointer-events: none;
+  z-index: 59;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.sf-click-reticle::before,
+.sf-click-reticle::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  background-color: color-mix(in srgb, var(--accent) 60%, var(--text-muted));
+  transform: translate(-50%, -50%);
+}
+
+.sf-click-reticle::before {
+  width: 8px;
+  height: 1px;
+}
+
+.sf-click-reticle::after {
+  width: 1px;
+  height: 8px;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .sf-spot-surface-x,
+  .sf-spot-surface-y,
+  .sf-spot-card::before,
+  .sf-spot-card::after,
+  .sf-click-reticle {
+    display: none !important;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .sf-landing-cursor-active,
+  .sf-landing-cursor-active a,
+  .sf-landing-cursor-active button,
+  .sf-landing-cursor-active [role="tab"],
+  .sf-landing-cursor-active [role="button"] {
+    cursor: none;
+  }
+
+  /* Always preserve native text/control cursors over editable fields */
+  .sf-landing-cursor-active input,
+  .sf-landing-cursor-active textarea,
+  .sf-landing-cursor-active [contenteditable],
+  .sf-landing-cursor-active [contenteditable="true"] {
+    cursor: text;
+  }
+
+  .sf-landing-cursor-active select {
+    cursor: auto;
+  }
+
+  .sf-landing-cursor-ring {
+    display: block;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid color-mix(in srgb, var(--text-muted) 45%, transparent);
+    background-color: transparent;
+    transition:
+      width var(--transition),
+      height var(--transition),
+      border-color var(--transition),
+      opacity var(--transition);
+  }
+
+  .sf-landing-cursor-ring[data-visible="true"] {
+    opacity: 1;
+  }
+
+  .sf-landing-cursor-ring[data-interactive="true"] {
+    width: 52px;
+    height: 52px;
+    border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+
+  .sf-landing-cursor-dot {
+    display: block;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background-color: var(--accent);
+    transition: opacity var(--transition);
+  }
+
+  .sf-landing-cursor-dot[data-visible="true"] {
+    opacity: 0.9;
+  }
+
+  .sf-click-reticle {
+    display: block;
+  }
+
+  /* Full-page flat 1px coordinate axes behind landing content */
+  .sf-spot-surface-x {
+    display: block;
+    width: 100vw;
+    height: 1px;
+    background-color: color-mix(in srgb, var(--text) 4.5%, transparent);
+    transform: translate3d(0, var(--surface-y, -10px), 0);
+  }
+
+  .sf-spot-surface-y {
+    display: block;
+    width: 1px;
+    height: 100vh;
+    background-color: color-mix(in srgb, var(--text) 4.5%, transparent);
+    transform: translate3d(var(--surface-x, -10px), 0, 0);
+  }
+
+  .sf-spot-surface-active .sf-spot-surface-x,
+  .sf-spot-surface-active .sf-spot-surface-y {
+    opacity: 1;
+  }
+
+  /* Subtle flat engineering-console surface & border highlight (zero gradients/blurs/glows) */
+  .sf-spot-card {
+    position: relative;
+    overflow: hidden;
+    --spot-x: 50%;
+    --spot-y: 50%;
+    --spot-edge-opacity: 0;
+    transition: background-color var(--transition), border-color var(--transition);
+  }
+
+  .sf-spot-card[data-spot-state="near"] {
+    border-color: color-mix(in srgb, var(--border-strong) 75%, var(--border));
+  }
+
+  .sf-spot-card[data-spot-state="active"] {
+    background-color: #171717;
+    border-color: color-mix(in srgb, var(--accent) 26%, var(--border-strong));
+  }
+
+  /* Precision 1px edge hairline segments tracking pointer X and Y with proximity falloff */
+  .sf-spot-card::before,
+  .sf-spot-card::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    z-index: 1;
+    opacity: var(--spot-edge-opacity);
+    transition: opacity var(--transition), background-color var(--transition);
+  }
+
+  .sf-spot-card::before {
+    top: 0;
+    left: 0;
+    width: 120px;
+    height: 1px;
+    background-color: color-mix(in srgb, var(--text) 28%, transparent);
+    transform: translate3d(calc(var(--spot-x) - 60px), 0, 0);
+  }
+
+  .sf-spot-card::after {
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 120px;
+    background-color: color-mix(in srgb, var(--text) 24%, transparent);
+    transform: translate3d(0, calc(var(--spot-y) - 60px), 0);
+  }
+
+  .sf-spot-card[data-spot-state="active"]::before {
+    background-color: color-mix(in srgb, var(--accent) 52%, var(--text));
+  }
+
+  .sf-spot-card[data-spot-state="active"]::after {
+    background-color: color-mix(in srgb, var(--accent) 42%, var(--text));
+  }
+}
