@@ -47,6 +47,17 @@ function readCollapsedPref(): boolean {
 function getBreadcrumbSegments(pathname: string): string[] {
   if (pathname === '/dashboard') return ['dashboard'];
   if (pathname === '/projects/new') return ['projects', 'new'];
+  const deploymentMatch = pathname.match(
+    /^\/projects\/([^/]+)\/deployments\/([^/]+)/
+  );
+  if (deploymentMatch) {
+    return [
+      'projects',
+      decodeURIComponent(deploymentMatch[1]),
+      'deployments',
+      decodeURIComponent(deploymentMatch[2]),
+    ];
+  }
   const projectMatch = pathname.match(/^\/projects\/([^/]+)/);
   if (projectMatch) {
     return ['projects', decodeURIComponent(projectMatch[1])];

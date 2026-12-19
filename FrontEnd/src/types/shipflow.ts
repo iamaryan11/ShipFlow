@@ -177,6 +177,54 @@ export interface DeleteProjectResponse {
   message: string;
 }
 
+export type BuildPhaseKey = 'CLONE' | 'DETECT' | 'BUILD' | 'DEPLOY' | 'PROXY';
+
+export type SocketConnectionState =
+  | 'idle'
+  | 'connecting'
+  | 'connected'
+  | 'reconnecting'
+  | 'disconnected';
+
+export interface DeploymentRecord {
+  _id: string;
+  projectId: string;
+  status: DeploymentStatus;
+  commitHash?: string;
+  commitMessage?: string;
+  branch?: string;
+  author?: string;
+  trigger?: string;
+  liveUrl?: string;
+  containerId?: string;
+  containerName?: string;
+  internalPort?: string;
+  imageTag?: string;
+  durationMs?: number;
+  createdAt?: string;
+  updatedAt?: string;
+  finishedAt?: string;
+}
+
+export interface UpdateProjectPayload {
+  name?: string;
+  subdomain?: string;
+  rootDirectory?: string;
+  startCommand?: string;
+}
+
+export interface UpdateEnvVariablesPayload {
+  envVariables: EnvVariable[];
+}
+
+export interface RedeployProjectResponse {
+  success: boolean;
+  projectId?: string;
+  jobId?: string;
+  message: string;
+  status: DeploymentStatus;
+}
+
 export interface ApiErrorResponse {
   error?: string;
   message?: string;

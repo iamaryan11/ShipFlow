@@ -67,3 +67,56 @@ export function saveCachedProject(
     // Ignore storage quota or private-mode errors
   }
 }
+
+export function getCachedProjectById(
+  userId: string | undefined,
+  projectId: string | undefined
+): Project | null {
+  if (!userId || !projectId) return null;
+  return readCachedProjects(userId).find((item) => item._id === projectId) ?? null;
+}
+
+export function updateCachedProject(
+  userId: string | undefined,
+  projectId: string,
+  patch: Partial<Project>
+): Project | null {
+  if (!userId || typeof window === 'undefined') return null;
+  try {
+    const existing = readCachedProjects(userId);
+    let updated: Project | null = null;
+    const next = existing.map((item) => {
+      if (item._id !== projectId) return item;
+      updated = {
+        ...item,
+        ...patch,
+        _id: item._id,
+        status: normalizeDeploymentStatus(patch.status ?? item.status),
+        envVariables: [],
+        updatedAt: patch.updatedAt ?? new Date().toISOString(),
+      };
+      return updated;
+    });
+    if (updated) {
+      window.localStorage.setItem(getStorageKey(userId), JSON.stringify(next));
+    }
+    return updated;
+  } catch {
+    return null;
+  }
+}
+
+export function removeCachedProject(
+  userId: string | undefined,
+  projectId: string
+): void {
+  if (!userId || typeof window === 'undefined') return;
+  try {
+    const existing = readCachedProjects(userId).filter(
+      (item) => item._id !== projectId
+    );
+    window.localStorage.setItem(getStorageKey(userId), JSON.stringify(existing));
+  } catch {
+    // Ignore storage quota or private-mode errors
+  }
+}
